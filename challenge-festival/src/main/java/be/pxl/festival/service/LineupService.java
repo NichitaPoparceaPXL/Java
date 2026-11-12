@@ -1,5 +1,6 @@
 package be.pxl.festival.service;
 
+import be.pxl.festival.exceptions.ActNotFoundException;
 import be.pxl.festival.model.Act;
 import be.pxl.festival.model.FestivalDay;
 import be.pxl.festival.model.Genre;
@@ -49,8 +50,6 @@ public class LineupService {
     }
 
     public List<Act> findAll(String day) {
-
-
         return acts.values().stream()
                 .filter(act -> act.getDay().name().equalsIgnoreCase(day))
                 .toList();
@@ -59,7 +58,11 @@ public class LineupService {
     }
 
     public Act findById(long id){
-        return acts.get(id);
+        Act act = acts.get(id);
+        if(acts == null){
+            throw new ActNotFoundException(id);
+        }
+        return act;
     }
 
     public Act create(Act act) {
@@ -67,13 +70,19 @@ public class LineupService {
         return act;
     }
 
-    public Act update(Long id, Act act){
+    public Act update(Long id, Act act) {
+        if (!acts.containsKey(id)) {
+            throw new ActNotFoundException(id);
+        }
         act.setId(id);
         acts.put(id, act);
         return act;
     }
 
-    public void delete(Long id){
+    public void delete(Long id) {
+        if (!acts.containsKey(id)) {
+            throw new ActNotFoundException(id);
+        }
         acts.remove(id);
     }
 }
